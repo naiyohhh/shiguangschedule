@@ -577,6 +577,7 @@
     <string name="label_top_bar_date_info">顶部显示日期与本周提示</string>
     <string name="label_show_week_arrows">显示上一周 / 下一周箭头</string>
     <string name="label_not_current_week">(非本周)</string>
+    <string name="label_today_highlight_color">今天高亮颜色</string>
     <string name="label_course_text_color">课程块文字颜色</string>
     <string name="label_schedule_mode_24h">24小时时间轴模式</string>
     <string name="style_category_other">其他样式</string>

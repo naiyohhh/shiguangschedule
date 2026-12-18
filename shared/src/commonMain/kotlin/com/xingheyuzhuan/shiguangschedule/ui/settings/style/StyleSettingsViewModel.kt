@@ -284,6 +284,11 @@ class StyleSettingsViewModel(
         styleRepository.setShowWeekArrows(show)
     }
 
+    /** 更新“今天”表头/当前节次的高亮颜色（null 表示恢复默认主题色） */
+    fun updateTodayHighlightColor(color: Color?) = viewModelScope.launch {
+        styleRepository.setTodayHighlightColor(color)
+    }
+
     /** * 更新课程块字体的缩放比例
      * @param scale 缩放倍数，通常范围在 0.5 - 2.0 之间
      */

@@ -105,4 +105,5 @@ message ScheduleGridStyleProto {
   // 顶部标题栏显示开关
   optional bool show_top_bar_date_info = 29;     // 顶部标题栏显示日期与本周提示（默认 false）
   optional bool show_week_arrows = 30;           // 显示顶部标题栏的上一周/下一周箭头（默认 true）
+  optional int64 today_highlight_color_long = 31; // “今天”表头/当前节次的高亮颜色（ARGB Long，未设置用默认主题色）
 }

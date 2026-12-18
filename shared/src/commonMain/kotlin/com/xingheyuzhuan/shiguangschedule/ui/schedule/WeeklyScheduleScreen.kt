@@ -390,7 +390,7 @@ private fun WeeklyScheduleContentLoaded(
                                             modifier = Modifier.alignByBaseline()
                                         )
                                         if (isCurrentWeek) {
-                                            Spacer(Modifier.width(8.dp))
+                                            Spacer(Modifier.width(12.dp))
                                             Text(
                                                 text = todayWeekdayLabel,
                                                 style = MaterialTheme.typography.bodyMedium,

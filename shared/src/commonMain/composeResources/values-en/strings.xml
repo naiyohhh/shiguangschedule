@@ -523,6 +523,7 @@
     <string name="label_top_bar_date_info">Show date and current-week hint in top bar</string>
     <string name="label_show_week_arrows">Show previous / next week arrows</string>
     <string name="label_not_current_week">(Not this week)</string>
+    <string name="label_today_highlight_color">Today highlight color</string>
     <string name="widget_course_remaining_count">%1$d left</string>
 
     <string name="backup_err_empty">The backup file is empty and cannot be restored</string>

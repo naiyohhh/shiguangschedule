@@ -229,7 +229,7 @@ fun DayHeader(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxHeight()
-                            .background(if (index == todayIndex) MaterialTheme.colorScheme.primaryContainer.copy(0.4f) else Color.Transparent),
+                            .background(if (index == todayIndex) (style.todayHighlightColor ?: MaterialTheme.colorScheme.primaryContainer.copy(0.4f)) else Color.Transparent),
                         contentAlignment = Alignment.Center
                     ) {
                         Column(
@@ -310,7 +310,7 @@ fun TimeColumn(
                     .fillMaxWidth()
                     .height(style.sectionHeight)
                     .clickable { onTimeSlotClicked() }
-                    .background(if (isCurrentHourActive) MaterialTheme.colorScheme.primaryContainer.copy(0.4f) else Color.Transparent)
+                    .background(if (isCurrentHourActive) (style.todayHighlightColor ?: MaterialTheme.colorScheme.primaryContainer.copy(0.4f)) else Color.Transparent)
                     .drawBehind {
                         if (!style.hideGridLines) {
                             drawLine(lineColor, Offset(size.width, 0f), Offset(size.width, size.height), strokeWidthPx)

@@ -43,7 +43,8 @@ android {
             isEnable = true
             exclude("mips", "mips64", "armeabi", "riscv64", "x86")
             isUniversalApk = false
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
+            // 只构建 64 位 ARM（vivo 手机用）；原版为 armeabi-v7a / arm64-v8a / x86_64 三包
+            include("arm64-v8a")
         }
     }
 

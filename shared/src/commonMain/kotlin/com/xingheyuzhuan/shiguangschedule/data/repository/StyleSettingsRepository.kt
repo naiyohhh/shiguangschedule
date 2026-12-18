@@ -263,6 +263,11 @@ class StyleSettingsRepository(
         it.copy(show_week_arrows = show)
     }
 
+    /** 设置“今天”表头/当前节次的高亮颜色（null 表示使用默认主题色） */
+    suspend fun setTodayHighlightColor(color: Color?) = updateStyle {
+        it.copy(today_highlight_color_long = color?.toArgb()?.toLong())
+    }
+
     /** 重置主界面样式设置（保留小组件样式） */
     suspend fun resetAllStyleSettingsExceptWallpaper() {
         dataStore.updateData { currentProto ->

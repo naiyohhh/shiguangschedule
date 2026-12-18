@@ -121,6 +121,7 @@ import shiguangschedule.shared.generated.resources.label_show_week_arrows
 import shiguangschedule.shared.generated.resources.label_text_align_center_h
 import shiguangschedule.shared.generated.resources.label_text_align_center_v
 import shiguangschedule.shared.generated.resources.label_time_column_width
+import shiguangschedule.shared.generated.resources.label_today_highlight_color
 import shiguangschedule.shared.generated.resources.label_top_bar_date_info
 import shiguangschedule.shared.generated.resources.label_wallpaper
 import shiguangschedule.shared.generated.resources.preview_dark_mode
@@ -244,6 +245,12 @@ fun SettingsListContent(
             currentColor = currentStyle.pageTextColor,
             onColorChanged = { viewModel.updatePageTextColor(it) },
             onReset = { viewModel.updatePageTextColor(null) }
+        )
+        ColorPickerItem(
+            label = stringResource(Res.string.label_today_highlight_color),
+            currentColor = currentStyle.todayHighlightColor,
+            onColorChanged = { viewModel.updateTodayHighlightColor(it) },
+            onReset = { viewModel.updateTodayHighlightColor(null) }
         )
         StyleSwitchItem(
             label = stringResource(Res.string.label_top_bar_date_info),
