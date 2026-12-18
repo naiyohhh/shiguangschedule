@@ -253,6 +253,16 @@ class StyleSettingsRepository(
         it.copy(course_text_color_long = color?.toArgb()?.toLong())
     }
 
+    /** 设置是否在顶部标题栏显示日期与本周提示 */
+    suspend fun setShowTopBarDateInfo(show: Boolean) = updateStyle {
+        it.copy(show_top_bar_date_info = show)
+    }
+
+    /** 设置是否显示顶部标题栏的上一周/下一周箭头 */
+    suspend fun setShowWeekArrows(show: Boolean) = updateStyle {
+        it.copy(show_week_arrows = show)
+    }
+
     /** 重置主界面样式设置（保留小组件样式） */
     suspend fun resetAllStyleSettingsExceptWallpaper() {
         dataStore.updateData { currentProto ->

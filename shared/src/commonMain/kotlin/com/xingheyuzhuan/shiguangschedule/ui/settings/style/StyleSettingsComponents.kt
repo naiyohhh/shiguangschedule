@@ -117,9 +117,11 @@ import shiguangschedule.shared.generated.resources.label_remove_location_at
 import shiguangschedule.shared.generated.resources.label_schedule_mode_24h
 import shiguangschedule.shared.generated.resources.label_section_height
 import shiguangschedule.shared.generated.resources.label_show_start_time
+import shiguangschedule.shared.generated.resources.label_show_week_arrows
 import shiguangschedule.shared.generated.resources.label_text_align_center_h
 import shiguangschedule.shared.generated.resources.label_text_align_center_v
 import shiguangschedule.shared.generated.resources.label_time_column_width
+import shiguangschedule.shared.generated.resources.label_top_bar_date_info
 import shiguangschedule.shared.generated.resources.label_wallpaper
 import shiguangschedule.shared.generated.resources.preview_dark_mode
 import shiguangschedule.shared.generated.resources.preview_light_mode
@@ -243,6 +245,14 @@ fun SettingsListContent(
             onColorChanged = { viewModel.updatePageTextColor(it) },
             onReset = { viewModel.updatePageTextColor(null) }
         )
+        StyleSwitchItem(
+            label = stringResource(Res.string.label_top_bar_date_info),
+            checked = currentStyle.showTopBarDateInfo
+        ) { viewModel.updateShowTopBarDateInfo(it) }
+        StyleSwitchItem(
+            label = stringResource(Res.string.label_show_week_arrows),
+            checked = currentStyle.showWeekArrows
+        ) { viewModel.updateShowWeekArrows(it) }
 
         HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
 

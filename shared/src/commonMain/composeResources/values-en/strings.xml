@@ -520,6 +520,9 @@
     <string name="dark_primary_color">Dark Primary Color</string>
     <string name="theme_color_hint">Note: After changing this color, the system will use it as a seed color to recalculate the entire app's color scheme.</string>
     <string name="label_page_text_color">Schedule text color</string>
+    <string name="label_top_bar_date_info">Show date and current-week hint in top bar</string>
+    <string name="label_show_week_arrows">Show previous / next week arrows</string>
+    <string name="label_not_current_week">(Not this week)</string>
     <string name="widget_course_remaining_count">%1$d left</string>
 
     <string name="backup_err_empty">The backup file is empty and cannot be restored</string>

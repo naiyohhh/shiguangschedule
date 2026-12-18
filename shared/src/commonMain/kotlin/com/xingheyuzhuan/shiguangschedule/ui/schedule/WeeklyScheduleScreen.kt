@@ -3,7 +3,9 @@ package com.xingheyuzhuan.shiguangschedule.ui.schedule
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
@@ -15,6 +17,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
@@ -56,8 +59,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.xingheyuzhuan.shiguangschedule.Destination
@@ -80,16 +86,21 @@ import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.rememberSchedul
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.model.MergedCourseBlock
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.model.ScheduleUiState
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.model.WeeklyScheduleUiState
+import com.xingheyuzhuan.shiguangschedule.ui.schedule.util.getTodayLocalDate
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -104,12 +115,14 @@ import shiguangschedule.shared.generated.resources.action_select_table
 import shiguangschedule.shared.generated.resources.calendar_month_24px
 import shiguangschedule.shared.generated.resources.chevron_right_24px
 import shiguangschedule.shared.generated.resources.format_week_display
+import shiguangschedule.shared.generated.resources.label_not_current_week
 import shiguangschedule.shared.generated.resources.snackbar_add_course_within_semester
 import shiguangschedule.shared.generated.resources.swap_horiz_24px
 import shiguangschedule.shared.generated.resources.title_current_week
 import shiguangschedule.shared.generated.resources.title_semester_not_set
 import shiguangschedule.shared.generated.resources.title_vacation
 import shiguangschedule.shared.generated.resources.title_vacation_until_start
+import shiguangschedule.shared.generated.resources.week_days_full_names
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -160,8 +173,30 @@ private fun WeeklyScheduleContentLoaded(
         viewModel.updateDarkTheme(isDark)
     }
     val floatingSession by viewModel.floatingSession.collectAsStateWithLifecycle()
-    val today = remember {
-        Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
+    var today by remember { mutableStateOf(getTodayLocalDate()) }
+    var todayRefreshTick by remember { mutableIntStateOf(0) }
+
+    // 回到前台时重新核对“今天”（设备休眠期间定时器不会走）
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        today = getTodayLocalDate()
+        todayRefreshTick++
+    }
+
+    // 跨过 0 点后自动刷新“今天”，无需重开页面
+    LaunchedEffect(todayRefreshTick) {
+        while (true) {
+            val now = Clock.System.now()
+            val zone = TimeZone.currentSystemDefault()
+            val nowDate = now.toLocalDateTime(zone).date
+            if (today != nowDate) today = nowDate
+            val nextMidnight = nowDate.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone)
+            val waitMillis = (nextMidnight - now).inWholeMilliseconds + 500L
+            delay(waitMillis.coerceAtLeast(1_000L))
+        }
+    }
+
+    LaunchedEffect(today) {
+        viewModel.updateToday(today)
     }
 
     val coroutineScope = rememberCoroutineScope()
@@ -181,7 +216,7 @@ private fun WeeklyScheduleContentLoaded(
         return current
     }
 
-    LaunchedEffect(pagerState.currentPage, uiState.firstDayOfWeek) {
+    LaunchedEffect(pagerState.currentPage, uiState.firstDayOfWeek, today) {
         snapshotFlow { pagerState.currentPage }
             .distinctUntilChanged()
             .collect { pageIndex ->
@@ -277,6 +312,20 @@ private fun WeeklyScheduleContentLoaded(
         }
     }
 
+    // 顶部标题栏增强显示（个性化配置开关）：仅在正常显示“第X周”时生效，其余状态保持原样
+    val isNormalWeekDisplay = uiState.isSemesterSet && uiState.semesterStartDate != null &&
+            uiState.daysUntilStart <= 0 &&
+            uiState.weekIndexInPager != null && uiState.weekIndexInPager in 1..uiState.totalWeeks
+    val useEnhancedTopBar = uiState.style.showTopBarDateInfo && isNormalWeekDisplay
+    val isCurrentWeek = uiState.weekIndexInPager == uiState.currentWeekNumber
+    val weekdayNames = stringArrayResource(Res.array.week_days_full_names)
+    val todayWeekdayLabel = weekdayNames.getOrNull(today.dayOfWeek.isoDayNumber - 1).orEmpty()
+    val todayDateLabel = remember(today) {
+        val month = today.month.number.toString().padStart(2, '0')
+        val day = today.day.toString().padStart(2, '0')
+        "${today.year}/$month/$day"
+    }
+
     val systemNavigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val navigationBarClearance = LocalScaffoldPadding.current.calculateBottomPadding()
     val dynamicBottomOffset = systemNavigationBarInset + navigationBarClearance
@@ -315,36 +364,90 @@ private fun WeeklyScheduleContentLoaded(
                 TopAppBar(
                     title = {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                text = displayTitle,
-                                style = MaterialTheme.typography.titleLarge.copy(
-                                    fontFeatureSettings = "tnum"
-                                ),
-                                color = titleTextColor,
-                                modifier = Modifier
-                                    .clickable {
-                                        if (!uiState.isSemesterSet || uiState.semesterStartDate == null) {
-                                            onNavigate(Destination.Settings)
+                            val onTitleClick = {
+                                if (!uiState.isSemesterSet || uiState.semesterStartDate == null) {
+                                    onNavigate(Destination.Settings)
+                                } else {
+                                    showWeekSelector = true
+                                }
+                            }
+                            if (useEnhancedTopBar) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f, fill = false)
+                                        .clickable(onClick = onTitleClick)
+                                        .padding(vertical = 4.dp)
+                                ) {
+                                    Row {
+                                        Text(
+                                            text = displayTitle,
+                                            style = MaterialTheme.typography.titleLarge.copy(
+                                                fontFeatureSettings = "tnum"
+                                            ),
+                                            color = titleTextColor,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.alignByBaseline()
+                                        )
+                                        if (isCurrentWeek) {
+                                            Spacer(Modifier.width(8.dp))
+                                            Text(
+                                                text = todayWeekdayLabel,
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = titleTextColor.copy(alpha = 0.7f),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.alignByBaseline()
+                                            )
                                         } else {
-                                            showWeekSelector = true
+                                            Text(
+                                                text = stringResource(Res.string.label_not_current_week),
+                                                style = MaterialTheme.typography.bodyMedium,
+                                                color = titleTextColor.copy(alpha = 0.7f),
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.alignByBaseline()
+                                            )
                                         }
                                     }
-                                    .padding(vertical = 4.dp)
-                            )
-                            IconButton(onClick = { scrollByWeeks(-1) }) {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.chevron_right_24px),
-                                    contentDescription = stringResource(Res.string.action_previous_week),
-                                    modifier = Modifier.graphicsLayer(rotationZ = 180f),
-                                    tint = customTextColor
+                                    Text(
+                                        text = todayDateLabel,
+                                        style = MaterialTheme.typography.bodySmall.copy(
+                                            fontFeatureSettings = "tnum"
+                                        ),
+                                        color = titleTextColor.copy(alpha = 0.7f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            } else {
+                                Text(
+                                    text = displayTitle,
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = titleTextColor,
+                                    modifier = Modifier
+                                        .clickable(onClick = onTitleClick)
+                                        .padding(vertical = 4.dp)
                                 )
                             }
-                            IconButton(onClick = { scrollByWeeks(1) }) {
-                                Icon(
-                                    imageVector = vectorResource(Res.drawable.chevron_right_24px),
-                                    contentDescription = stringResource(Res.string.action_next_week),
-                                    tint = customTextColor
-                                )
+                            if (uiState.style.showWeekArrows) {
+                                IconButton(onClick = { scrollByWeeks(-1) }) {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.chevron_right_24px),
+                                        contentDescription = stringResource(Res.string.action_previous_week),
+                                        modifier = Modifier.graphicsLayer(rotationZ = 180f),
+                                        tint = customTextColor
+                                    )
+                                }
+                                IconButton(onClick = { scrollByWeeks(1) }) {
+                                    Icon(
+                                        imageVector = vectorResource(Res.drawable.chevron_right_24px),
+                                        contentDescription = stringResource(Res.string.action_next_week),
+                                        tint = customTextColor
+                                    )
+                                }
                             }
                         }
                     },
@@ -398,7 +501,7 @@ private fun WeeklyScheduleContentLoaded(
                 userScrollEnabled = !isGridHolding
             ) { pageIndex ->
 
-                val pageMondayDate = remember(pageIndex, uiState.firstDayOfWeek) {
+                val pageMondayDate = remember(pageIndex, uiState.firstDayOfWeek, today) {
                     val offsetWeeks = (pageIndex - INFINITE_PAGER_CENTER).toLong()
                     val firstDay = DayOfWeek(uiState.firstDayOfWeek)
                     getPreviousOrSameDay(today, firstDay).plus(offsetWeeks * 7, DateTimeUnit.DAY)
@@ -417,7 +520,7 @@ private fun WeeklyScheduleContentLoaded(
                     }
                 }
 
-                val pageTodayIndex = remember(pageMondayDate) {
+                val pageTodayIndex = remember(pageMondayDate, today) {
                     val weekDates = (0..6).map { pageMondayDate.plus(it.toLong(), DateTimeUnit.DAY) }
                     weekDates.indexOf(today)
                 }

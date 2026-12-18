@@ -77,6 +77,9 @@ class WeeklyScheduleViewModel(
         getTodayLocalDate().startOfWeek(DayOfWeek.MONDAY)
     )
 
+    /** 现实中的“今天”，由界面在跨天/回到前台时更新，驱动与当天相关的状态重算。 */
+    private val _today = MutableStateFlow(getTodayLocalDate())
+
     private val _isDarkTheme = MutableStateFlow(false)
 
     fun updateDarkTheme(isDark: Boolean) {
@@ -99,10 +102,10 @@ class WeeklyScheduleViewModel(
     private val timeSlotsFlow = combine(
         appSettingsFlow,
         _pagerMondayDate,
-        courseTableConfigFlow
-    ) { settings, pagerDate, config ->
+        courseTableConfigFlow,
+        _today
+    ) { settings, pagerDate, config, today ->
         val tableId = settings.currentCourseTableId
-        val today = getTodayLocalDate()
 
         val firstDayOfWeekInt = config?.firstDayOfWeek ?: DayOfWeek.MONDAY.isoDayNumber
         val firstDayOfWeek = DayOfWeek(firstDayOfWeekInt)
@@ -184,12 +187,11 @@ class WeeklyScheduleViewModel(
                 ScheduleConfigPackage(settings, config, style, mondayDate)
             }
 
-            combine(configAndTimeFlow, currentCoursesFlow, timeSlotsFlow, _isDarkTheme) { configPkg, cache, timeSlots, isDark ->
+            combine(configAndTimeFlow, currentCoursesFlow, timeSlotsFlow, _isDarkTheme, _today) { configPkg, cache, timeSlots, isDark, today ->
                 val config = configPkg.config
                 val startDate = config?.semesterStartDate?.let { LocalDate.parse(it) }
                 val firstDayOfWeekInt = config?.firstDayOfWeek ?: DayOfWeek.MONDAY.isoDayNumber
                 val totalWeeks = config?.semesterTotalWeeks ?: 20
-                val today = getTodayLocalDate()
 
                 val currentWeekNum = appSettingsRepository.getWeekIndexAtDate(
                     targetDate = today,
@@ -241,6 +243,10 @@ class WeeklyScheduleViewModel(
     }
 
     fun updatePagerDate(newDate: LocalDate) = _pagerMondayDate.update { newDate }
+
+    fun updateToday(date: LocalDate) {
+        _today.value = date
+    }
 
     fun switchCourseTable(tableId: String) {
         viewModelScope.launch {

@@ -101,4 +101,8 @@ message ScheduleGridStyleProto {
   reserved 19;
   reserved "background_image_path";
   optional WidgetStyleProto widget_style = 28;   // 小组件样式配置
+
+  // 顶部标题栏显示开关
+  optional bool show_top_bar_date_info = 29;     // 顶部标题栏显示日期与本周提示（默认 false）
+  optional bool show_week_arrows = 30;           // 显示顶部标题栏的上一周/下一周箭头（默认 true）
 }

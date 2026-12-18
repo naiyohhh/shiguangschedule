@@ -79,6 +79,10 @@ data class ScheduleGridStyle(
     val pageTextColorLong: Long? = null,
     val courseTextColorLong: Long? = null,
 
+    // 顶部标题栏显示开关
+    val showTopBarDateInfo: Boolean = false,
+    val showWeekArrows: Boolean = true,
+
     // 小组件独立外观样式配置
     val widgetStyle: WidgetStyle = WidgetStyle.DEFAULT
 ) {
@@ -140,6 +144,8 @@ data class ScheduleGridStyle(
             scheduleMode = ScheduleModeProto.SECTION_MODE,
             pageTextColorLong = null,
             courseTextColorLong = null,
+            showTopBarDateInfo = false,
+            showWeekArrows = true,
             widgetStyle = WidgetStyle.DEFAULT
         )
     }
@@ -228,6 +234,8 @@ fun ScheduleGridStyleProto.toCompose(): ScheduleGridStyle {
         textAlignCenterVertical = this.text_align_center_vertical ?: d.textAlignCenterVertical,
         borderType = this.border_type ?: d.borderType,
         scheduleMode = this.schedule_mode ?: d.scheduleMode,
+        showTopBarDateInfo = this.show_top_bar_date_info ?: d.showTopBarDateInfo,
+        showWeekArrows = this.show_week_arrows ?: d.showWeekArrows,
 
         // 8. 小组件独立样式映射
         widgetStyle = this.widget_style?.toCompose() ?: d.widgetStyle
@@ -262,6 +270,8 @@ fun ScheduleGridStyle.toProto(): ScheduleGridStyleProto {
 
         page_text_color_long = this.pageTextColorLong,
         course_text_color_long = this.courseTextColorLong,
+        show_top_bar_date_info = this.showTopBarDateInfo,
+        show_week_arrows = this.showWeekArrows,
         widget_style = this.widgetStyle.toProto()
     )
 }

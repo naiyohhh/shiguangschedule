@@ -515,6 +515,9 @@
     <string name="dark_primary_color">深色模式主色</string>
     <string name="theme_color_hint">說明：改變此顏色後，系統將作為種子色重新計算全應用配色方案。</string>
     <string name="label_page_text_color">課表頁面文字顏色</string>
+    <string name="label_top_bar_date_info">頂部顯示日期與本週提示</string>
+    <string name="label_show_week_arrows">顯示上一週 / 下一週箭頭</string>
+    <string name="label_not_current_week">(非本週)</string>
     <string name="widget_course_remaining_count">剩餘 %1$d 節</string>
     <string name="section_sync">同步</string>
     <string name="item_sync_to_system_calendar">同步至系統行事曆</string>

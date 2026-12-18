@@ -274,6 +274,16 @@ class StyleSettingsViewModel(
         styleRepository.setScheduleMode(mode)
     }
 
+    /** 更新是否在顶部标题栏显示日期与本周提示 */
+    fun updateShowTopBarDateInfo(show: Boolean) = viewModelScope.launch {
+        styleRepository.setShowTopBarDateInfo(show)
+    }
+
+    /** 更新是否显示顶部标题栏的上一周/下一周箭头 */
+    fun updateShowWeekArrows(show: Boolean) = viewModelScope.launch {
+        styleRepository.setShowWeekArrows(show)
+    }
+
     /** * 更新课程块字体的缩放比例
      * @param scale 缩放倍数，通常范围在 0.5 - 2.0 之间
      */

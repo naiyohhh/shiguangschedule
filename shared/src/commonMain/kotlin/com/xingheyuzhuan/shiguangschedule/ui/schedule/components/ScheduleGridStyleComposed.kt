@@ -49,6 +49,8 @@ data class ScheduleGridStyleComposed(
 
     val pageTextColor: Color?, // 页面字符颜色
     val courseTextColor: Color?, // 课程块文字颜色
+    val showTopBarDateInfo: Boolean, // 顶部标题栏显示日期与本周提示
+    val showWeekArrows: Boolean,     // 显示顶部标题栏的上一周/下一周箭头
 ) {
     companion object {
         /**
@@ -83,6 +85,8 @@ data class ScheduleGridStyleComposed(
                 scheduleMode = this.scheduleMode,
                 pageTextColor = this.pageTextColorLong?.let { Color(it) },
                 courseTextColor = this.courseTextColorLong?.let { Color(it) },
+                showTopBarDateInfo = this.showTopBarDateInfo,
+                showWeekArrows = this.showWeekArrows,
             )
         }
     }
