@@ -41,10 +41,10 @@ android {
     splits {
         abi {
             isEnable = true
-            exclude("mips", "mips64", "armeabi", "riscv64", "x86")
-            isUniversalApk = false
-            // 只构建 64 位 ARM（vivo 手机用）；原版为 armeabi-v7a / arm64-v8a / x86_64 三包
+            // 只构建 64 位 ARM（vivo 手机用）；include 只在默认架构列表上追加，需先 reset() 清空
+            reset()
             include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
