@@ -1,6 +1,6 @@
 <resources>
     <!-- 应用基础信息 -->
-    <string name="app_name">拾光课程表</string>
+    <string name="app_name">拾光课程表·改</string>
 
     <!-- 小组件和通知 -->
     <string name="action_confirm">确定</string>

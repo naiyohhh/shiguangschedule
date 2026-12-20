@@ -62,6 +62,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -393,8 +394,10 @@ private fun WeeklyScheduleContentLoaded(
                                             Spacer(Modifier.width(12.dp))
                                             Text(
                                                 text = todayWeekdayLabel,
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = titleTextColor.copy(alpha = 0.7f),
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    fontSize = 16.sp
+                                                ),
+                                                color = titleTextColor,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 modifier = Modifier.alignByBaseline()
@@ -417,7 +420,8 @@ private fun WeeklyScheduleContentLoaded(
                                         ),
                                         color = titleTextColor.copy(alpha = 0.7f),
                                         maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(start = 1.5.dp)
                                     )
                                 }
                             } else {
