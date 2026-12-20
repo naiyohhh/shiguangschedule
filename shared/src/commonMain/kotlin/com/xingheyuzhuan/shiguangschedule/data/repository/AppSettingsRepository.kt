@@ -151,16 +151,21 @@ class AppSettingsRepository(
 
     /**
      * 导出备份设置字典。
-     * 自动遍历 BACKUP_KEYS 白名单，提取 DataStore 中现存的原始偏好键值字符串。
+     * 自动遍历 BACKUP_KEYS 白名单及平台扩展设置键，提取 DataStore 中现存的原始偏好键值字符串。
+     * （壁纸图片本机路径按用户需求不纳入备份）
      */
     suspend fun getAppSettingsBackupMap(): Map<String, String> {
         val prefs = dataStore.data.first()
         val result = mutableMapOf<String, String>()
 
-        AppSettingsModel.BACKUP_KEYS.forEach { key ->
+        val allBackupKeys = AppSettingsModel.BACKUP_KEYS + PLATFORM_EXTRA_BACKUP_KEYS
+        allBackupKeys.forEach { key ->
             if (prefs.contains(key)) {
-                prefs[key]?.let { value ->
-                    result[key.name] = value.toString()
+                val value = prefs[key] ?: return@forEach
+                result[key.name] = if (value is Set<*>) {
+                    Json.encodeToString(value.filterIsInstance<String>())
+                } else {
+                    value.toString()
                 }
             }
         }
@@ -169,7 +174,7 @@ class AppSettingsRepository(
 
     /**
      * 从备份中恢复设置。
-     * 严格根据 BACKUP_KEYS 白名单自动类型强转并更新 DataStore，绝不污染非白名单项。
+     * 严格根据 BACKUP_KEYS 白名单及平台扩展设置键自动类型强转并更新 DataStore，绝不污染非白名单项。
      */
     suspend fun restoreAppSettingsFromBackupMap(backupMap: Map<String, String>) {
         dataStore.edit { prefs ->
@@ -180,6 +185,9 @@ class AppSettingsRepository(
                     AppSettingsModel.KEY_CURRENT_COURSE_TABLE_ID -> {
                         prefs[AppSettingsModel.KEY_CURRENT_COURSE_TABLE_ID] = strValue
                     }
+                    AppSettingsModel.KEY_REMINDER_ENABLED -> {
+                        strValue.toBooleanStrictOrNull()?.let { prefs[AppSettingsModel.KEY_REMINDER_ENABLED] = it }
+                    }
                     AppSettingsModel.KEY_REMIND_BEFORE_MINUTES -> {
                         strValue.toIntOrNull()?.let { prefs[AppSettingsModel.KEY_REMIND_BEFORE_MINUTES] = it }
                     }
@@ -189,15 +197,53 @@ class AppSettingsRepository(
                     AppSettingsModel.KEY_SHOW_NON_CURRENT_WEEK_COURSES -> {
                         strValue.toBooleanStrictOrNull()?.let { prefs[AppSettingsModel.KEY_SHOW_NON_CURRENT_WEEK_COURSES] = it }
                     }
+                    AppSettingsModel.KEY_START_SCREEN -> {
+                        prefs[AppSettingsModel.KEY_START_SCREEN] = strValue
+                    }
+                    AppSettingsModel.KEY_THEME_MODE -> {
+                        prefs[AppSettingsModel.KEY_THEME_MODE] = strValue
+                    }
+                    AppSettingsModel.KEY_USE_DYNAMIC_COLOR -> {
+                        strValue.toBooleanStrictOrNull()?.let { prefs[AppSettingsModel.KEY_USE_DYNAMIC_COLOR] = it }
+                    }
                     AppSettingsModel.KEY_CUSTOM_LIGHT_PRIMARY -> {
                         strValue.toLongOrNull()?.let { prefs[AppSettingsModel.KEY_CUSTOM_LIGHT_PRIMARY] = it }
                     }
                     AppSettingsModel.KEY_CUSTOM_DARK_PRIMARY -> {
                         strValue.toLongOrNull()?.let { prefs[AppSettingsModel.KEY_CUSTOM_DARK_PRIMARY] = it }
                     }
+                    AppSettingsModel.KEY_DEVELOPER_MODE_ENABLED -> {
+                        strValue.toBooleanStrictOrNull()?.let { prefs[AppSettingsModel.KEY_DEVELOPER_MODE_ENABLED] = it }
+                    }
+                    AppSettingsModel.KEY_AUTO_SYNC_CALENDAR_TARGETS -> {
+                        runCatching { Json.decodeFromString<List<String>>(strValue).toSet() }
+                            .getOrNull()
+                            ?.let { prefs[AppSettingsModel.KEY_AUTO_SYNC_CALENDAR_TARGETS] = it }
+                    }
                 }
             }
+
+            // 同步恢复 Android 平台专属的提醒自动化设置（若备份中存在）
+            backupMap[KEY_AUTO_CONTROL_MODE.name]?.let { prefs[KEY_AUTO_CONTROL_MODE] = it }
+            backupMap[KEY_COMPAT_WEARABLE_SYNC.name]?.toBooleanStrictOrNull()?.let { prefs[KEY_COMPAT_WEARABLE_SYNC] = it }
+            backupMap[KEY_AUTO_MODE_START_OFFSET_MINUTES.name]?.toIntOrNull()?.let { prefs[KEY_AUTO_MODE_START_OFFSET_MINUTES] = it }
+            backupMap[KEY_AUTO_MODE_END_OFFSET_MINUTES.name]?.toIntOrNull()?.let { prefs[KEY_AUTO_MODE_END_OFFSET_MINUTES] = it }
         }
+    }
+
+    private companion object {
+        // 与 AndroidAppSettingsModel 保持一致的偏好键（KMP 共享层按名称读写，避免依赖平台类）
+        val KEY_AUTO_CONTROL_MODE = androidx.datastore.preferences.core.stringPreferencesKey("auto_control_mode")
+        val KEY_COMPAT_WEARABLE_SYNC = androidx.datastore.preferences.core.booleanPreferencesKey("compat_wearable_sync")
+        val KEY_AUTO_MODE_START_OFFSET_MINUTES = androidx.datastore.preferences.core.intPreferencesKey("auto_mode_start_offset_minutes")
+        val KEY_AUTO_MODE_END_OFFSET_MINUTES = androidx.datastore.preferences.core.intPreferencesKey("auto_mode_end_offset_minutes")
+
+        val PLATFORM_EXTRA_BACKUP_KEYS: Set<Preferences.Key<*>> = setOf(
+            KEY_AUTO_CONTROL_MODE,
+            KEY_COMPAT_WEARABLE_SYNC,
+            KEY_AUTO_MODE_START_OFFSET_MINUTES,
+            KEY_AUTO_MODE_END_OFFSET_MINUTES
+        )
     }
 
     // 课表具体物理配置 (Room)

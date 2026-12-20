@@ -190,15 +190,21 @@ data class AppSettingsModel(
         val KEY_AUTO_SYNC_CALENDAR_TARGETS = stringSetPreferencesKey("auto_sync_calendar_targets")
 
         /**
-         * 允许备份的 DataStore 键集合白名单。
+         * 允许备份的 DataStore 键集合白名单（不含壁纸本机路径）。
          */
         val BACKUP_KEYS: Set<Preferences.Key<*>> = setOf(
             KEY_CURRENT_COURSE_TABLE_ID,
+            KEY_REMINDER_ENABLED,
             KEY_REMIND_BEFORE_MINUTES,
             KEY_HOLIDAYS_JSON,
             KEY_SHOW_NON_CURRENT_WEEK_COURSES,
+            KEY_START_SCREEN,
+            KEY_THEME_MODE,
+            KEY_USE_DYNAMIC_COLOR,
             KEY_CUSTOM_LIGHT_PRIMARY,
-            KEY_CUSTOM_DARK_PRIMARY
+            KEY_CUSTOM_DARK_PRIMARY,
+            KEY_DEVELOPER_MODE_ENABLED,
+            KEY_AUTO_SYNC_CALENDAR_TARGETS
         )
 
         private val json = Json { ignoreUnknownKeys = true }
